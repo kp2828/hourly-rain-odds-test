@@ -13,6 +13,8 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
 	const url = new URL(e.request.url);
 	if (e.request.method !== "GET" || url.origin !== location.origin) return;
+	// The app keeps and checks its pictures itself.
+	if (url.pathname.startsWith(`${HOME}art/`)) return;
 	// Only the page itself may stand in for the page. An icon opened in a tab must not take its place.
 	const page = e.request.mode === "navigate" && (url.pathname === HOME || url.pathname === `${HOME}index.html`);
 	const saved = () => caches.match(page ? "./" : e.request);
