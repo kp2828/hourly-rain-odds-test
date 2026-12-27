@@ -1,5 +1,6 @@
 // Keeps a copy of the page so the app opens without a connection. Weather always comes live.
-const CACHE = "rain-odds-next-1";
+const CACHE = "rain-odds-next-2";
+const HOME = new URL("./", location).pathname;
 const SHELL = ["./", "manifest.webmanifest", "favicon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -12,11 +13,13 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
 	const url = new URL(e.request.url);
 	if (e.request.method !== "GET" || url.origin !== location.origin) return;
-	const saved = () => caches.match(e.request.mode === "navigate" ? "./" : e.request);
+	// Only the page itself may stand in for the page. An icon opened in a tab must not take its place.
+	const page = e.request.mode === "navigate" && (url.pathname === HOME || url.pathname === `${HOME}index.html`);
+	const saved = () => caches.match(page ? "./" : e.request);
 	const live = async () => {
 		// A weak signal should not hold up the app, so the saved page takes over after 4 seconds.
 		const r = await fetch(e.request, { signal: AbortSignal.timeout(4000) });
-		if (r.ok && e.request.mode === "navigate") {
+		if (r.ok && page && (r.headers.get("content-type") ?? "").includes("text/html")) {
 			const copy = r.clone();
 			e.waitUntil(caches.open(CACHE).then((c) => c.put("./", copy)));
 		}
