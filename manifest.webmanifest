@@ -1,6 +1,6 @@
 {
-  "name": "Rain Odds Test",
-  "short_name": "Rain Test",
+  "name": "Curb Your Forecast Test",
+  "short_name": "Curb Test",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0b0d10",

@@ -1,5 +1,5 @@
 // Keeps a copy of the page so the app opens without a connection. Weather always comes live.
-const CACHE = "rain-odds-next-3";
+const CACHE = "rain-odds-next-4";
 const HOME = new URL("./", location).pathname;
 const SHELL = ["./", "manifest.webmanifest", "favicon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
 
