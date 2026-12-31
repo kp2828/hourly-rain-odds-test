@@ -1,7 +1,7 @@
 // Keeps a copy of the page so the app opens without a connection. Weather always comes live.
 const HOME = new URL("./", location).pathname;
 // With the folder in its name, because all sites at this address share one list of caches.
-const CACHE = `rain-odds-next-6 ${HOME}`;
+const CACHE = `rain-odds-next-7 ${HOME}`;
 const SHELL = ["./", "manifest.webmanifest", "favicon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
 const FILES = new Set(SHELL.slice(1).map((file) => HOME + file));
 /** A weak signal should not hold up the app, so after this the saved page opens. */
