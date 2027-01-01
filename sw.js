@@ -4,8 +4,8 @@ const HOME = new URL("./", location).pathname;
 const CACHE = `rain-odds-next-7 ${HOME}`;
 const SHELL = ["./", "manifest.webmanifest", "favicon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
 const FILES = new Set(SHELL.slice(1).map((file) => HOME + file));
-/** A weak signal should not hold up the app, so after this the saved page opens. */
-const WAIT = 4000;
+/** Everything is on the phone already, so a slow connection never holds up the app. Long enough for a new version on Wi-Fi. */
+const WAIT = 400;
 
 self.addEventListener("install", (e) => {
 	e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -22,8 +22,8 @@ self.addEventListener("fetch", (e) => {
 	const url = new URL(e.request.url);
 	if (e.request.method !== "GET" || url.origin !== location.origin) return;
 	// Only the page itself may stand in for the page. An icon opened in a tab must not take its place.
-	const page = e.request.mode === "navigate" && (url.pathname === HOME || url.pathname === `${HOME}index.html`);
-	// The app checks its pictures, version.json and new versions itself, with time limits of its own.
+	const page = url.pathname === HOME || url.pathname === `${HOME}index.html`;
+	// The app checks its pictures and version.json itself, with time limits of its own.
 	if (!page && !FILES.has(url.pathname)) return;
 	const saved = () => caches.open(CACHE).then((c) => c.match(page ? "./" : e.request)).catch(() => undefined);
 	const live = fetch(e.request).then(async (r) => {
@@ -37,6 +37,8 @@ self.addEventListener("fetch", (e) => {
 	});
 	// A page that comes too late for now is still kept for the next opening.
 	e.waitUntil(live.catch(() => {}));
+	// The app itself asks for the page to get a new version. It needs the real answer, and then that one is kept here.
+	if (page && e.request.mode !== "navigate") return e.respondWith(live);
 	const answer = async () => {
 		const r = await Promise.race([live.catch(() => null), new Promise((ok) => setTimeout(ok, WAIT))]);
 		return r?.ok ? r : ((await saved()) ?? live);
